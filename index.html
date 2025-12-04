@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海龙屯・土司遗城 - 虚实共生，触摸土司文明</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        :root {
+            --color-primary: #8B4513;
+            --color-secondary: #1A365D;
+            --color-accent: #D4AF37;
+            --color-light: #F8F4E3;
+            --color-dark: #2D2D2D;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--color-light);
+            color: var(--color-dark);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+            z-index: -1;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--color-accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--color-accent);
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #6B3403;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #0F2441;
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            transition: all 0.3s ease;
+        }
+
+        .btn-accent:hover {
+            background-color: #B8941F;
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: rotateY(180deg);
+            background-color: var(--color-secondary);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: var(--color-primary);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -13px;
+            background-color: var(--color-light);
+            border: 4px solid var(--color-accent);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-left {
+            left: 0;
+        }
+
+        .timeline-right {
+            left: 50%;
+        }
+
+        .timeline-left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid var(--color-light);
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent var(--color-light);
+        }
+
+        .timeline-right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid var(--color-light);
+            border-width: 10px 10px 10px 0;
+            border-color: transparent var(--color-light) transparent transparent;
+        }
+
+        .timeline-right::after {
+            left: -13px;
+        }
+
+        .timeline-content {
+            padding: 20px 30px;
+            background-color: var(--color-light);
+            position: relative;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        @media screen and (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-item::before {
+                left: 60px;
+                border: medium solid var(--color-light);
+                border-width: 10px 10px 10px 0;
+                border-color: transparent var(--color-light) transparent transparent;
+            }
+
+            .timeline-left::after, .timeline-right::after {
+                left: 18px;
+            }
+
+            .timeline-right {
+                left: 0%;
+            }
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-20px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+        }
+
+        .vr-preview {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .product-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .product-overlay {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover .product-overlay {
+            bottom: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .modal-content {
+            background-color: var(--color-light);
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 700px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
+
+        .newsletter-input {
+            border: 2px solid var(--color-primary);
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-input:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+
+        .chatbot {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            background-color: #6B3403;
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+        }
+
+        .bot-message {
+            background-color: #f1f1f1;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background-color: var(--color-primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin-right: 10px;
+        }
+
+        .chatbot-input button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        /* 3D模型容器 */
+        #model-container {
+            width: 100%;
+            height: 400px;
+            background-color: #000;
+            position: relative;
+        }
+
+        /* 加载动画 */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--color-primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-top: -25px;
+            margin-left: -25px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 土司文化小知识弹窗 */
+        .knowledge-popup {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            z-index: 99;
+            display: none;
+        }
+
+        .knowledge-popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .knowledge-popup-title {
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .knowledge-popup-close {
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .knowledge-popup-content {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="bg-white bg-opacity-90 backdrop-blur-md fixed w-full z-50 shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="#" class="text-2xl font-bold text-primary flex items-center">
+                        <span class="text-[#8B4513]">海龙屯</span>
+                        <span class="text-[#1A365D] ml-2">土司遗城</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">首页</a>
+                    <a href="#vr-tour" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">VR 云游</a>
+                    <a href="#experiences" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">文化体验</a>
+                    <a href="#shop" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">文创商城</a>
+                    <a href="#education" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">研学基地</a>
+                    <a href="#about" class="nav-link text-gray-800 hover:text-[#8B4513] font-medium">关于我们</a>
+                    <div class="flex items-center space-x-4">
+                        <a href="#" class="text-[#8B4513] hover:text-[#6B3403]"><i class="fas fa-user"></i> 登录</a>
+                        <a href="#" class="bg-[#8B4513] text-white px-4 py-2 rounded-md hover:bg-[#6B3403] transition">注册</a>
+                    </div>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 移动端导航菜单 -->
+            <div id="mobile-menu" class="md:hidden hidden pt-4 pb-2">
+                <a href="#" class="block py-2 text-gray-800 hover:text-[#8B4513]">首页</a>
+                <a href="#vr-tour" class="block py-2 text-gray-800 hover:text-[#8B4513]">VR 云游</a>
+                <a href="#experiences" class="block py-2 text-gray-800 hover:text-[#8B4513]">文化体验</a>
+                <a href="#shop" class="block py-2 text-gray-800 hover:text-[#8B4513]">文创商城</a>
+                <a href="#education" class="block py-2 text-gray-800 hover:text-[#8B4513]">研学基地</a>
+                <a href="#about" class="block py-2 text-gray-800 hover:text-[#8B4513]">关于我们</a>
+                <div class="flex space-x-4 pt-2">
+                    <a href="#" class="text-[#8B4513] hover:text-[#6B3403]"><i class="fas fa-user"></i> 登录</a>
+                    <a href="#" class="bg-[#8B4513] text-white px-4 py-2 rounded-md hover:bg-[#6B3403] transition">注册</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <section class="hero-section flex items-center justify-center">
+        <img src="https://p11-doubao-search-sign.byteimg.com/pgc-image/6631ea0cbcff4a95aa594dddb5486952~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=z5zlqw0jUA68Qt%2BFxTuvNtqtA3o%3D" alt="海龙屯全景" class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="container mx-auto px-4 text-center text-white z-10">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 opacity-0" id="hero-title">海龙屯・土司遗城</h1>
+            <p class="text-xl md:text-2xl mb-10 max-w-3xl mx-auto opacity-0" id="hero-subtitle">虚实共生，触摸土司文明</p>
+            <div class="flex flex-col md:flex-row justify-center gap-4 opacity-0" id="hero-buttons">
+                <a href="#vr-tour" class="btn-primary px-8 py-3 rounded-md text-lg font-medium">
+                    <i class="fas fa-vr-cardboard mr-2"></i> 开始 VR 云游
+                </a>
+                <a href="#experiences" class="btn-secondary px-8 py-3 rounded-md text-lg font-medium">
+                    <i class="fas fa-ticket-alt mr-2"></i> 探索文化体验
+                </a>
+            </div>
+        </div>
+        <div class="scroll-down text-white">
+            <a href="#features">
+                <i class="fas fa-chevron-down text-2xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 核心功能入口区 -->
+    <section id="features" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-16">核心功能</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- VR 全景游 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden feature-card">
+                    <div class="p-6">
+                        <div class="feature-icon">
+                            <i class="fas fa-vr-cardboard text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">VR 全景游</h3>
+                        <p class="text-gray-600 mb-4">720° 沉浸漫游，解锁遗址秘境</p>
+                        <a href="#vr-tour" class="text-[#8B4513] hover:text-[#6B3403] font-medium flex items-center">
+                            立即体验 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 热门体验 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden feature-card">
+                    <div class="p-6">
+                        <div class="feature-icon">
+                            <i class="fas fa-ticket-alt text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">热门体验</h3>
+                        <p class="text-gray-600 mb-4">实景剧本杀、考古寻踪、星空土司宴</p>
+                        <a href="#experiences" class="text-[#8B4513] hover:text-[#6B3403] font-medium flex items-center">
+                            探索体验 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 爆款文创 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden feature-card">
+                    <div class="p-6">
+                        <div class="feature-icon">
+                            <i class="fas fa-gift text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">爆款文创</h3>
+                        <p class="text-gray-600 mb-4">关隘守护者书签、土司 IP 盲盒</p>
+                        <a href="#shop" class="text-[#8B4513] hover:text-[#6B3403] font-medium flex items-center">
+                            进入商城 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 研学报名 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden feature-card">
+                    <div class="p-6">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">研学报名</h3>
+                        <p class="text-gray-600 mb-4">土司文化研学课程，感受历史魅力</p>
+                        <a href="#education" class="text-[#8B4513] hover:text-[#6B3403] font-medium flex items-center">
+                            了解课程 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VR 云游板块 -->
+    <section id="vr-tour" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2">
+                    <h2 class="section-title text-3xl md:text-4xl font-bold mb-6">VR 云游</h2>
+                    <p class="text-gray-600 mb-6 text-lg">通过先进的 VR 技术，720° 沉浸式体验海龙屯的历史与文化。探索飞虎关、三十六步天梯等核心景点，感受土司文明的魅力。</p>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">预设路线</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <input type="radio" id="route1" name="route" class="mr-3" checked>
+                                <label for="route1" class="cursor-pointer">经典路线 - 全面了解海龙屯</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="radio" id="route2" name="route" class="mr-3">
+                                <label for="route2" class="cursor-pointer">军事防御线 - 探索古代军事智慧</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="radio" id="route3" name="route" class="mr-3">
+                                <label for="route3" class="cursor-pointer">土司生活线 - 体验土司贵族生活</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button id="start-vr-tour" class="btn-primary px-6 py-3 rounded-md font-medium">
+                            <i class="fas fa-play mr-2"></i> 开始云游
+                        </button>
+                        <button id="buy-vr-ticket" class="btn-secondary px-6 py-3 rounded-md font-medium">
+                            <i class="fas fa-ticket-alt mr-2"></i> 购买体验券
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2">
+                    <div class="vr-preview rounded-lg overflow-hidden shadow-xl">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b0b09bbb64ee479d896cecc61fad0b8b~tplv-a9rns2rl98-image.image?rcl=202512040010160E58645ABFEF15C9F75F&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767370246&x-signature=tmST8Xa8FRGMeqz%2Fd9KekskvWH8%3D" alt="VR体验" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                            <button class="w-16 h-16 rounded-full bg-white bg-opacity-80 flex items-center justify-center hover:bg-opacity-100 transition">
+                                <i class="fas fa-play text-[#8B4513] text-2xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 3D模型展示 -->
+            <div class="mt-20">
+                <h3 class="text-2xl font-bold text-center mb-8">3D 遗址模型</h3>
+                <div id="model-container" class="rounded-lg overflow-hidden shadow-xl">
+                    <div class="loader"></div>
+                    <!-- Three.js 模型将在这里渲染 -->
+                </div>
+                <div class="mt-4 text-center text-gray-600">
+                    <p>拖动鼠标可旋转模型，滚轮可缩放查看细节</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文化体验板块 -->
+    <section id="experiences" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-16">文化体验</h2>
+            
+            <!-- 体验分类导航 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button class="px-6 py-2 rounded-full bg-[#8B4513] text-white">全部体验</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">沉浸式体验</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">户外赛事</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">非遗体验</button>
+            </div>
+            
+            <!-- 体验项目列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 实景剧本杀 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/e2c11a48e9a299700bfc11a64ecee29e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=kZBcuH%2BAZSPsCLdYLDcdcmBCBko%3D" alt="实景剧本杀" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-xl font-bold">实景剧本杀</h3>
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">热门</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">穿越时空，化身为历史人物，参与土司家族的恩怨情仇。</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1">4.8 (238)</span>
+                            </div>
+                            <span class="text-[#8B4513] font-bold">¥168/人</span>
+                        </div>
+                        <button class="w-full btn-primary py-2 rounded-md">立即预约</button>
+                    </div>
+                </div>
+                
+                <!-- 考古寻踪 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1871465951311953921~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=EtlfJb20aBQU29j5M3bWUpaRIII%3D" alt="考古寻踪" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-xl font-bold">考古寻踪</h3>
+                            <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded">亲子</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">在专业考古学家指导下，体验文物发掘与修复的乐趣。</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1">4.6 (156)</span>
+                            </div>
+                            <span class="text-[#8B4513] font-bold">¥128/人</span>
+                        </div>
+                        <button class="w-full btn-primary py-2 rounded-md">立即预约</button>
+                    </div>
+                </div>
+                
+                <!-- 星空土司宴 -->
+                <div class="card bg-white rounded-lg shadow-lg overflow-hidden">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1011740131443867857~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=1Xr5xAFiUGMR4VRQ13CUNsaca3c%3D" alt="星空土司宴" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-xl font-bold">星空土司宴</h3>
+                            <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded">特色</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">在星空下品尝传统土司美食，欣赏民族音乐表演。</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1">4.9 (108)</span>
+                            </div>
+                            <span class="text-[#8B4513] font-bold">¥268/人</span>
+                        </div>
+                        <button class="w-full btn-primary py-2 rounded-md">立即预约</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="inline-block btn-secondary px-8 py-3 rounded-md">
+                    查看更多体验 <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文创商城板块 -->
+    <section id="shop" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-16">文创商城</h2>
+            
+            <!-- 分类导航 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button class="px-6 py-2 rounded-full bg-[#8B4513] text-white">全部商品</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">核心文创</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">IP 衍生品</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">手工模型</button>
+                <button class="px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">数字藏品</button>
+            </div>
+            
+            <!-- 智能推荐区 -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold mb-8 flex items-center">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-3"></i> 为你推荐
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- 关隘守护者书签 -->
+                    <div class="product-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="relative">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2b9e6671fb2445a3a344c3ca9f48d128~tplv-a9rns2rl98-image.image?rcl=202512040010160E58645ABFEF15C9F75F&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767370253&x-signature=DCL77iqu2r96tg%2F1EcCae8RYrxo%3D" alt="关隘守护者书签" class="w-full h-48 object-cover">
+                            <span class="product-tag">场景限定</span>
+                            <div class="product-overlay text-white">
+                                <p class="mb-2">灵感来源于海龙屯飞虎关，采用传统工艺制作</p>
+                                <button class="bg-white text-[#8B4513] px-4 py-1 rounded-md text-sm">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold mb-1">关隘守护者书签</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#8B4513] font-bold">¥38</span>
+                                <button class="text-gray-600 hover:text-[#8B4513]">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 土司 IP 盲盒 -->
+                    <div class="product-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="relative">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2b9e6671fb2445a3a344c3ca9f48d128~tplv-a9rns2rl98-image.image?rcl=202512040010160E58645ABFEF15C9F75F&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767370253&x-signature=DCL77iqu2r96tg%2F1EcCae8RYrxo%3D" alt="土司 IP 盲盒" class="w-full h-48 object-cover">
+                            <span class="product-tag">限量版</span>
+                            <div class="product-overlay text-white">
+                                <p class="mb-2">包含 6 款常规形象和 1 款隐藏款，收集整套可获得神秘礼品</p>
+                                <button class="bg-white text-[#8B4513] px-4 py-1 rounded-md text-sm">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold mb-1">土司 IP 盲盒</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#8B4513] font-bold">¥68</span>
+                                <button class="text-gray-600 hover:text-[#8B4513]">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 土司文化 T 恤 -->
+                    <div class="product-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="relative">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2b9e6671fb2445a3a344c3ca9f48d128~tplv-a9rns2rl98-image.image?rcl=202512040010160E58645ABFEF15C9F75F&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767370253&x-signature=DCL77iqu2r96tg%2F1EcCae8RYrxo%3D" alt="土司文化 T 恤" class="w-full h-48 object-cover">
+                            <span class="product-tag">非遗联名</span>
+                            <div class="product-overlay text-white">
+                                <p class="mb-2">采用有机棉材质，图案融合传统土司纹样与现代设计</p>
+                                <button class="bg-white text-[#8B4513] px-4 py-1 rounded-md text-sm">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold mb-1">土司文化 T 恤</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#8B4513] font-bold">¥128</span>
+                                <button class="text-gray-600 hover:text-[#8B4513]">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 海龙屯 3D 拼图 -->
+                    <div class="product-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="relative">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-6w9my0ksvp/0bb73f2e30c04c969e888de19df5c3eb~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=JiqQ1HMyCnU98cxEhqTihlDhzUs%3D" alt="海龙屯 3D 拼图" class="w-full h-48 object-cover">
+                            <span class="product-tag">益智</span>
+                            <div class="product-overlay text-white">
+                                <p class="mb-2">1000 片高精度拼图，还原海龙屯全景，附赠精美画册</p>
+                                <button class="bg-white text-[#8B4513] px-4 py-1 rounded-md text-sm">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold mb-1">海龙屯 3D 拼图</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#8B4513] font-bold">¥168</span>
+                                <button class="text-gray-600 hover:text-[#8B4513]">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 热门商品区 -->
+            <div>
+                <h3 class="text-2xl font-bold mb-8 flex items-center">
+                    <i class="fas fa-fire text-red-500 mr-3"></i> 热门商品
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- 更多商品卡片 -->
+                    <!-- 这里可以继续添加商品卡片 -->
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="inline-block btn-secondary px-8 py-3 rounded-md">
+                    进入商城 <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 研学基地板块 -->
+    <section id="education" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-16">研学基地</h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-20">
+                <div class="md:w-1/2">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f0c7020404fa4919bf545e007aefc7d7~tplv-a9rns2rl98-image.image?rcl=202512040010160E58645ABFEF15C9F75F&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767370248&x-signature=t6HLQv22w4qNwRaRccYwq6mjNWo%3D" alt="研学活动" class="w-full rounded-lg shadow-xl">
+                </div>
+                <div class="md:w-1/2">
+                    <h3 class="text-2xl font-bold mb-4">土司文化研学课程</h3>
+                    <p class="text-gray-600 mb-6">通过实地考察、互动体验和专家讲解，深入了解土司文化的历史价值和文化内涵。课程由专业历史教师和非遗传承人共同设计，适合不同年龄段的学生。</p>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">专业导师团队</h4>
+                                <p class="text-gray-600">由历史学者、考古专家和非遗传承人组成</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">沉浸式学习体验</h4>
+                                <p class="text-gray-600">结合 VR 技术和实地考察，提供多维度学习体验</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">个性化课程设计</h4>
+                                <p class="text-gray-600">根据不同年龄段和学习需求，定制专属研学方案</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary px-6 py-3 rounded-md">
+                        <i class="fas fa-calendar-alt mr-2"></i> 查看课程安排
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 课程体系 -->
+            <div class="mb-20">
+                <h3 class="text-2xl font-bold text-center mb-12">课程体系</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- 小学课程 -->
+                    <div class="card bg-white rounded-lg shadow-lg overflow-hidden border-t-4 border-blue-500">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold mb-4">小学课程</h4>
+                            <ul class="space-y-3 mb-6">
+                                <li class="flex items-center">
+                                    <i class="fas fa-book text-blue-500 mr-2"></i>
+                                    <span>土司故事绘</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-paint-brush text-blue-500 mr-2"></i>
+                                    <span>民族工艺体验</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-gamepad text-blue-500 mr-2"></i>
+                                    <span>历史知识竞赛</span>
+                                </li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">适合 7-12 岁</span>
+                                <span class="text-[#8B4513] font-bold">¥298/人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 中学课程 -->
+                    <div class="card bg-white rounded-lg shadow-lg overflow-hidden border-t-4 border-green-500">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold mb-4">中学课程</h4>
+                            <ul class="space-y-3 mb-6">
+                                <li class="flex items-center">
+                                    <i class="fas fa-landmark text-green-500 mr-2"></i>
+                                    <span>土司制度研究</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-search text-green-500 mr-2"></i>
+                                    <span>考古实践体验</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-video text-green-500 mr-2"></i>
+                                    <span>历史纪录片制作</span>
+                                </li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">适合 13-18 岁</span>
+                                <span class="text-[#8B4513] font-bold">¥398/人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 高校课程 -->
+                    <div class="card bg-white rounded-lg shadow-lg overflow-hidden border-t-4 border-purple-500">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold mb-4">高校课程</h4>
+                            <ul class="space-y-3 mb-6">
+                                <li class="flex items-center">
+                                    <i class="fas fa-graduation-cap text-purple-500 mr-2"></i>
+                                    <span>文化遗产保护</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-file-alt text-purple-500 mr-2"></i>
+                                    <span>学术论文写作</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-users text-purple-500 mr-2"></i>
+                                    <span>跨学科研讨会</span>
+                                </li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">适合 19-24 岁</span>
+                                <span class="text-[#8B4513] font-bold">¥598/人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 企业团建 -->
+                    <div class="card bg-white rounded-lg shadow-lg overflow-hidden border-t-4 border-orange-500">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold mb-4">企业团建</h4>
+                            <ul class="space-y-3 mb-6">
+                                <li class="flex items-center">
+                                    <i class="fas fa-users-cog text-orange-500 mr-2"></i>
+                                    <span>团队协作挑战</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-bullseye text-orange-500 mr-2"></i>
+                                    <span>战略思维训练</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-trophy text-orange-500 mr-2"></i>
+                                    <span>企业文化建设</span>
+                                </li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">适合企业团队</span>
+                                <span class="text-[#8B4513] font-bold">¥498/人</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 合作入口 -->
+            <div class="bg-gray-50 rounded-lg p-8 shadow-lg">
+                <h3 class="text-2xl font-bold text-center mb-6">合作入口</h3>
+                <p class="text-gray-600 text-center mb-8 max-w-3xl mx-auto">我们欢迎学校、教育机构和企业与我们合作，共同开发和推广土司文化研学项目。我们将提供专业的课程设计、导师团队和场地支持。</p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button class="btn-primary px-6 py-3 rounded-md">
+                        <i class="fas fa-handshake mr-2"></i> 申请合作
+                    </button>
+                    <button class="btn-secondary px-6 py-3 rounded-md">
+                        <i class="fas fa-file-alt mr-2"></i> 查看合作案例
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-16">关于我们</h2>
+            
+            <!-- 海龙屯简介 -->
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-20">
+                <div class="md:w-1/2">
+                    <h3 class="text-2xl font-bold mb-4">海龙屯简介</h3>
+                    <p class="text-gray-600 mb-4">海龙屯位于贵州省遵义市汇川区，始建于南宋宝祐五年（1257年），是播州杨氏土司的军事防御城堡，也是中国西南地区保存最完整的土司城堡遗址。</p>
+                    <p class="text-gray-600 mb-4">2015年，海龙屯成功列入《世界文化遗产名录》，成为中国第48项世界文化遗产。海龙屯以其独特的军事防御体系、丰富的历史文化内涵和优美的自然环境，吸引了众多游客和学者前来参观研究。</p>
+                    <div class="flex items-center space-x-4 mt-6">
+                        <div class="flex flex-col items-center">
+                            <span class="text-3xl font-bold text-[#8B4513]">760+</span>
+                            <span class="text-gray-600">年历史</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-3xl font-bold text-[#8B4513]">9</span>
+                            <span class="text-gray-600">道关隘</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-3xl font-bold text-[#8B4513]">100万+</span>
+                            <span class="text-gray-600">年游客量</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1017920907209080974~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780330229&x-signature=2KwxWEpp%2F7G5rd8acNCp264bPDE%3D" alt="海龙屯全景" class="w-full rounded-lg shadow-xl">
+                </div>
+            </div>
+            
+            <!-- 历史 timeline -->
+            <div class="mb-20">
+                <h3 class="text-2xl font-bold text-center mb-12">历史 timeline</h3>
+                <div class="timeline">
+                    <div class="timeline-item timeline-left">
+                        <div class="timeline-content">
+                            <h4 class="font-bold">1257年</h4>
+                            <p>南宋宝祐五年，杨文始建海龙屯</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item timeline-right">
+                        <div class="timeline-content">
+                            <h4 class="font-bold">1600年</h4>
+                            <p>明万历二十八年，明军平定杨应龙叛乱，海龙屯被攻陷</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item timeline-left">
+                        <div class="timeline-content">
+                            <h4 class="font-bold">1982年</h4>
+                            <p>海龙屯被列为贵州省文物保护单位</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item timeline-right">
+                        <div class="timeline-content">
+                            <h4 class="font-bold">2001年</h4>
+                            <p>海龙屯被列为全国重点文物保护单位</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item timeline-left">
+                        <div class="timeline-content">
+                            <h4 class="font-bold">2015年</h4>
+                            <p>海龙屯成功列入《世界文化遗产名录》</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 联系我们 -->
+            <div class="bg-white rounded-lg p-8 shadow-lg">
+                <h3 class="text-2xl font-bold text-center mb-6">联系我们</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-[#8B4513] rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-map-marker-alt text-white text-xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">景区地址</h4>
+                        <p class="text-gray-600">贵州省遵义市汇川区高坪街道海龙屯村</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-[#8B4513] rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-clock text-white text-xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">开放时间</h4>
+                        <p class="text-gray-600">08:30 - 17:30（全年开放）</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-[#8B4513] rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-phone-alt text-white text-xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">联系电话</h4>
+                        <p class="text-gray-600">0851-28958666</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <h4 class="font-bold mb-4">关注我们</h4>
+                    <div class="flex justify-center space-x-4">
+                        <a href="#" class="w-10 h-10 bg-[#8B4513] rounded-full flex items-center justify-center text-white hover:bg-[#6B3403] transition">
+                            <i class="fab fa-weixin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-[#8B4513] rounded-full flex items-center justify-center text-white hover:bg-[#6B3403] transition">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-[#8B4513] rounded-full flex items-center justify-center text-white hover:bg-[#6B3403] transition">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-[#8B4513] rounded-full flex items-center justify-center text-white hover:bg-[#6B3403] transition">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-[#2D2D2D] text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h4 class="text-xl font-bold mb-4">海龙屯・土司遗城</h4>
+                    <p class="text-gray-400 mb-4">虚实共生，触摸土司文明</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-weixin"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">快速链接</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">首页</a></li>
+                        <li><a href="#vr-tour" class="text-gray-400 hover:text-white">VR 云游</a></li>
+                        <li><a href="#experiences" class="text-gray-400 hover:text-white">文化体验</a></li>
+                        <li><a href="#shop" class="text-gray-400 hover:text-white">文创商城</a></li>
+                        <li><a href="#education" class="text-gray-400 hover:text-white">研学基地</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white">关于我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">帮助中心</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">常见问题</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">预约指南</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">支付方式</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">退款政策</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">隐私政策</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">联系方式</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>
+                            <span class="text-gray-400">贵州省遵义市汇川区</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt mr-2 text-gray-400"></i>
+                            <span class="text-gray-400">0851-28958666</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2 text-gray-400"></i>
+                            <span class="text-gray-400">info@hailongtun.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock mr-2 text-gray-400"></i>
+                            <span class="text-gray-400">08:30 - 17:30</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2025 海龙屯・土司遗城. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- VR体验券购买弹窗 -->
+    <div id="vr-ticket-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 class="text-2xl font-bold mb-6">VR 体验券</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="border rounded-lg p-4">
+                    <h4 class="font-bold mb-2">基础体验券</h4>
+                    <p class="text-gray-600 mb-4">包含标准 VR 游览和基础讲解</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-[#8B4513]">¥38</span>
+                        <button class="btn-primary px-4 py-2 rounded-md">立即购买</button>
+                    </div>
+                </div>
+                <div class="border rounded-lg p-4">
+                    <h4 class="font-bold mb-2">高级体验券</h4>
+                    <p class="text-gray-600 mb-4">包含高清 VR 游览、专属讲解和数字纪念品</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-[#8B4513]">¥68</span>
+                        <button class="btn-primary px-4 py-2 rounded-md">立即购买</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 土司文化小知识弹窗 -->
+    <div class="knowledge-popup" id="knowledge-popup">
+        <div class="knowledge-popup-header">
+            <span class="knowledge-popup-title">土司文化小知识</span>
+            <span class="knowledge-popup-close">&times;</span>
+        </div>
+        <div class="knowledge-popup-content">
+            <p>海龙屯是中国西南地区保存最完整的土司城堡遗址，始建于南宋时期，是播州杨氏土司的军事防御城堡。杨氏土司统治播州长达725年，历经宋元明三朝，是中国历史上统治时间最长的土司家族之一。</p>
+        </div>
+    </div>
+
+    <!-- 智能客服 -->
+    <div class="chatbot">
+        <div class="chatbot-toggle" id="chatbot-toggle">
+            <i class="fas fa-comment-dots text-2xl"></i>
+        </div>
+        <div class="chatbot-window" id="chatbot-window">
+            <div class="chatbot-header">
+                <span>屯小导智能客服</span>
+                <span class="close-chatbot">&times;</span>
+            </div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="message bot-message">
+                    您好！我是屯小导，很高兴为您服务。请问有什么可以帮助您的吗？
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input-field" placeholder="请输入您的问题...">
+                <button id="chatbot-send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导航菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 英雄区域动画
+        document.addEventListener('DOMContentLoaded', function() {
+            gsap.to('#hero-title', {opacity: 1, y: -20, duration: 1, delay: 0.5});
+            gsap.to('#hero-subtitle', {opacity: 1, y: -20, duration: 1, delay: 0.8});
+            gsap.to('#hero-buttons', {opacity: 1, y: -20, duration: 1, delay: 1.1});
+            
+            // 滚动动画
+            gsap.registerPlugin(ScrollTrigger);
+            
+            gsap.utils.toArray('.card').forEach(card => {
+                gsap.from(card, {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top bottom-=100',
+                        toggleActions: 'play none none none'
+                    }
+                });
+            });
+        });
+
+        // VR体验券购买弹窗
+        const vrTicketModal = document.getElementById('vr-ticket-modal');
+        const buyVrTicketBtn = document.getElementById('buy-vr-ticket');
+        const closeBtns = document.getElementsByClassName('close');
+
+        buyVrTicketBtn.addEventListener('click', function() {
+            vrTicketModal.style.display = 'block';
+        });
+
+        for (let i = 0; i < closeBtns.length; i++) {
+            closeBtns[i].addEventListener('click', function() {
+                vrTicketModal.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('click', function(event) {
+            if (event.target == vrTicketModal) {
+                vrTicketModal.style.display = 'none';
+            }
+        });
+
+        // 智能客服
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const closeChatbot = document.querySelector('.close-chatbot');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        const chatbotInput = document.getElementById('chatbot-input-field');
+        const chatbotSendBtn = document.getElementById('chatbot-send-btn');
+
+        chatbotToggle.addEventListener('click', function() {
+            chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        closeChatbot.addEventListener('click', function() {
+            chatbotWindow.style.display = 'none';
+        });
+
+        function sendMessage() {
+            const message = chatbotInput.value.trim();
+            if (message) {
+                // 添加用户消息
+                const userMessageDiv = document.createElement('div');
+                userMessageDiv.className = 'message user-message';
+                userMessageDiv.textContent = message;
+                chatbotMessages.appendChild(userMessageDiv);
+                
+                // 清空输入框
+                chatbotInput.value = '';
+                
+                // 滚动到底部
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+                
+                // 模拟机器人回复
+                setTimeout(() => {
+                    const botMessageDiv = document.createElement('div');
+                    botMessageDiv.className = 'message bot-message';
+                    
+                    // 简单的关键词匹配回复
+                    if (message.includes('门票') || message.includes('价格')) {
+                        botMessageDiv.textContent = '海龙屯景区门票价格为：成人票80元/人，学生票40元/人，儿童（1.2米以下）和老人（65岁以上）免费。';
+                    } else if (message.includes('开放') || message.includes('时间')) {
+                        botMessageDiv.textContent = '海龙屯景区开放时间为：08:30 - 17:30，全年开放。建议游玩时间为3-4小时。';
+                    } else if (message.includes('交通') || message.includes('怎么去')) {
+                        botMessageDiv.textContent = '您可以从遵义市区乘坐旅游专线车前往海龙屯，车程约30分钟。也可以选择自驾，景区内有停车场。';
+                    } else if (message.includes('VR') || message.includes('云游')) {
+                        botMessageDiv.textContent = '我们的VR云游项目提供720°沉浸式体验，您可以在首页或VR云游板块购买体验券，然后开始探索海龙屯的历史与文化。';
+                    } else {
+                        botMessageDiv.textContent = '感谢您的咨询！如果您有关于门票、开放时间、交通、VR体验或其他问题，请随时告诉我，我会尽力为您解答。';
+                    }
+                    
+                    chatbotMessages.appendChild(botMessageDiv);
+                    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        chatbotSendBtn.addEventListener('click', sendMessage);
+        chatbotInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 土司文化小知识弹窗
+        const knowledgePopup = document.getElementById('knowledge-popup');
+        const knowledgePopupClose = document.querySelector('.knowledge-popup-close');
+
+        // 页面加载5秒后显示小知识弹窗
+        setTimeout(() => {
+            knowledgePopup.style.display = 'block';
+        }, 5000);
+
+        knowledgePopupClose.addEventListener('click', function() {
+            knowledgePopup.style.display = 'none';
+        });
+
+        // 3D模型展示
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建场景
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000000);
+            
+            // 创建相机
+            const camera = new THREE.PerspectiveCamera(75, document.getElementById('model-container').offsetWidth / document.getElementById('model-container').offsetHeight, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // 创建渲染器
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(document.getElementById('model-container').offsetWidth, document.getElementById('model-container').offsetHeight);
+            document.getElementById('model-container').appendChild(renderer.domElement);
+            
+            // 添加灯光
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // 创建一个简单的城堡模型（实际项目中可以加载真实的3D模型）
+            const castleGeometry = new THREE.BoxGeometry(2, 1.5, 2);
+            const castleMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x8B4513,
+                flatShading: true
+            });
+            const castle = new THREE.Mesh(castleGeometry, castleMaterial);
+            scene.add(castle);
+            
+            // 添加塔楼
+            const towerGeometry = new THREE.CylinderGeometry(0.3, 0.3, 1, 32);
+            const towerMaterial = new THREE.MeshPhongMaterial({ color: 0x654321 });
+            
+            const tower1 = new THREE.Mesh(towerGeometry, towerMaterial);
+            tower1.position.set(-1, 1.25, -1);
+            scene.add(tower1);
+            
+            const tower2 = new THREE.Mesh(towerGeometry, towerMaterial);
+            tower2.position.set(1, 1.25, -1);
+            scene.add(tower2);
+            
+            const tower3 = new THREE.Mesh(towerGeometry, towerMaterial);
+            tower3.position.set(-1, 1.25, 1);
+            scene.add(tower3);
+            
+            const tower4 = new THREE.Mesh(towerGeometry, towerMaterial);
+            tower4.position.set(1, 1.25, 1);
+            scene.add(tower4);
+            
+            // 添加城门
+            const doorGeometry = new THREE.BoxGeometry(0.8, 0.8, 0.1);
+            const doorMaterial = new THREE.MeshPhongMaterial({ color: 0x3E2723 });
+            const door = new THREE.Mesh(doorGeometry, doorMaterial);
+            door.position.set(0, -0.35, 1.05);
+            scene.add(door);
+            
+            // 添加城墙
+            const wallGeometry = new THREE.BoxGeometry(4, 0.5, 0.1);
+            const wallMaterial = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
+            
+            const frontWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            frontWall.position.set(0, 0.25, 2.05);
+            scene.add(frontWall);
+            
+            const backWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            backWall.position.set(0, 0.25, -2.05);
+            scene.add(backWall);
+            
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 4), wallMaterial);
+            leftWall.position.set(-2.05, 0.25, 0);
+            scene.add(leftWall);
+            
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 4), wallMaterial);
+            rightWall.position.set(2.05, 0.25, 0);
+            scene.add(rightWall);
+            
+            // 添加控制器
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // 移除加载动画
+            const loader = document.querySelector('.loader');
+            if (loader) {
+                loader.style.display = 'none';
+            }
+            
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', function() {
+                camera.aspect = document.getElementById('model-container').offsetWidth / document.getElementById('model-container').offsetHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(document.getElementById('model-container').offsetWidth, document.getElementById('model-container').offsetHeight);
+            });
+        });
+
+        // 开始VR云游按钮
+        document.getElementById('start-vr-tour').addEventListener('click', function() {
+            alert('VR云游功能即将启动，敬请期待！');
+        });
+    </script>
+</body>
+</html>
